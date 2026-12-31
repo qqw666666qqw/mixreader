@@ -15,6 +15,8 @@ async function test() {
     return elements.get(id);
   };
   $('speechLang').value = 'en-US'; $('speechLang').options = [{ value: 'en-US' }];
+  $('readerSpeechEnabled').checked = true;
+  $('speakCollectTerm').hidden = false;
   const speech = [], progress = [], flags = [], scrolls = [];
   let restoreAnchor, failSave = false;
   const anchor = { view: 'reader', offset: 42, y: 70 };
@@ -44,6 +46,7 @@ async function test() {
   await memory.ready; await Promise.resolve();
   await window.readerVocabulary.open('happy', '快乐');
   assert.equal($('vocabularyDialog').open, true);
+  assert.equal($('speakCollectTerm').hidden, false);
   assert.equal($('collectMeaning').textContent, '快乐的；高兴的');
   assert.ok($('collectPos').innerHTML.includes('形容词'));
   await $('collectVocabulary').handlers.click();
@@ -51,7 +54,12 @@ async function test() {
   await window.readerVocabulary.open('happy', '快乐');
   assert.equal($('collectVocabulary').disabled, true);
   assert.equal($('collectVocabulary').textContent, '已加入生词本');
+  $('readerSpeechEnabled').checked = false;
   await window.readerVocabulary.open('walk', '散步');
+  assert.equal($('speakCollectTerm').hidden, true);
+  $('speakCollectTerm').handlers.click();
+  assert.equal($('vocabularyDialog').open, true);
+  assert.deepEqual(speech, []);
   failSave = true;
   await $('collectVocabulary').handlers.click();
   assert.match($('collectStatus').textContent, /收藏失败/);

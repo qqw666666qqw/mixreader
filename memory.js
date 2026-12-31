@@ -15,7 +15,7 @@
   let lastReadingAnchor, anchorBook, anchorChapter;
   let notebookOpen = false, notebookAnchor;
   const settingsIds = ['notesMode', 'minLen', 'density', 'fontSize', 'wbEnc', 'bkEnc', 'speechLang', 'speechVoice', 'speechRate', 'speechEngine'];
-  const checkIds = ['strictMode', 'speakOnWord', 'allowNetworkSpeech'];
+  const checkIds = ['strictMode', 'readerSpeechEnabled', 'speakOnWord', 'allowNetworkSpeech'];
   window.readerSpeech = createReaderSpeech(window, {
     lang: $('speechLang'), voice: $('speechVoice'), rate: $('speechRate'),
     stop: $('stopSpeech'), status: $('speechStatus'),
@@ -24,6 +24,16 @@
     retry: $('retryNetworkSpeech'), dismiss: $('dismissSpeech'),
     notice: $('speechNetworkNotice'),
   });
+
+  function syncReaderSpeech() {
+    const enabled = $('readerSpeechEnabled').checked;
+    $('speakOnWord').disabled = !enabled;
+    if (!enabled) {
+      window.readerSpeech.stop();
+      $('speechFeedback').hidden = true;
+    }
+  }
+  $('readerSpeechEnabled').addEventListener('change', syncReaderSpeech);
 
   function settings() {
     const result = { mode: opts().mode };
@@ -47,6 +57,7 @@
     if (['en', 'enzh', 'zhen'].includes(value.mode)) document.querySelector(`input[name="mode"][value="${value.mode}"]`).checked = true;
     window.readerSpeech.refresh();
     window.readerSpeech.setVoice(value.speechVoice);
+    syncReaderSpeech();
     if ([...$('speechVoice').options].some(option => option.value === value.speechVoice)) $('speechVoice').value = value.speechVoice;
     $('densityOut').textContent = $('density').value + '%';
   }

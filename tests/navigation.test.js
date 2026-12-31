@@ -42,7 +42,9 @@ function mockDocument() {
       return elements.get(id);
     },
     querySelector() { return { value: 'enzh' }; },
-    querySelectorAll() { return []; },
+    querySelectorAll(selector) {
+      return selector.includes('#readerSpeechEnabled') ? [this.getElementById('readerSpeechEnabled')] : [];
+    },
   };
 }
 
@@ -50,6 +52,7 @@ async function test() {
   const document = mockDocument();
   const get = (id) => document.getElementById(id);
   get('strictMode').checked = true;
+  get('readerSpeechEnabled').checked = true;
   get('notesMode').value = 'tap';
   get('minLen').value = '2';
   get('density').value = '100';
@@ -154,6 +157,29 @@ async function test() {
   context.window.XLSX = XLSX;
 
   get('demoBtn').handlers.click();
+  const spoken = [], opened = [];
+  context.window.readerSpeech = { speak: word => spoken.push(word) };
+  context.window.readerVocabulary = { open: (word, meaning) => opened.push([word, meaning]) };
+  const word = Object.assign(element(), { dataset: { term: 'friend', meaning: '朋友' } });
+  const click = (selector, target) => get('page').handlers.click({ target: {
+    closest: query => query === selector ? target : null,
+  } });
+  const toggle = get('readerSpeechEnabled');
+  assert.match(get('page').innerHTML, /data-speak=/);
+  get('speakOnWord').checked = true;
+  toggle.checked = false;
+  toggle.handlers.input();
+  assert.ok(!get('page').innerHTML.includes('data-speak='));
+  click('[data-speak]', { dataset: { speak: 'friend' } });
+  click('.w', word);
+  assert.deepEqual(spoken, []);
+  assert.deepEqual(opened, [['friend', '朋友']]);
+  assert.ok(word.classList.contains('revealed'));
+  toggle.checked = true;
+  toggle.handlers.input();
+  assert.match(get('page').innerHTML, /data-speak=/);
+  click('.w', word);
+  assert.deepEqual(spoken, ['friend']);
   assert.equal(get('chapterFooter').hidden, false);
   assert.equal(get('prevChapterBottom').disabled, true);
   assert.equal(get('nextChapterBottom').disabled, false);

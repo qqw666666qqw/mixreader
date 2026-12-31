@@ -46,10 +46,11 @@ async function test() {
     get(id).value = value; get(id).options = [{ value }];
   }
   const state = { bk: null, wb: null, bkName: '', wbName: '', excel: null, res: null, chapterIndex: 0, chapters: [] };
-  let backupText;
+  let backupText, stops = 0;
+  get('readerSpeechEnabled').checked = true;
   const context = vm.createContext({
     state, $: get, createReaderStore: () => store, validateReaderBackup,
-    createReaderSpeech: () => ({ refresh() {}, setVoice() {}, stop() {}, voicePreference: () => '' }),
+    createReaderSpeech: () => ({ refresh() {}, setVoice() {}, stop() { stops++; }, voicePreference: () => '' }),
     opts: () => ({ mode: 'enzh' }), escapeHtml: text => text,
     window: { indexedDB: {}, innerHeight: 800, addEventListener() {}, confirm: () => true, scrollTo() {} },
     document: { addEventListener() {}, querySelector: () => ({ checked: false }) },
@@ -63,6 +64,13 @@ async function test() {
   vm.runInContext(fs.readFileSync(require.resolve('../memory.js'), 'utf8'), context);
   const memory = context.window.readerMemory;
   await memory.ready;
+  assert.equal(get('readerSpeechEnabled').checked, true);
+  get('speakOnWord').checked = true;
+  get('readerSpeechEnabled').checked = false;
+  get('readerSpeechEnabled').handlers.change();
+  assert.equal(stops, 1);
+  assert.equal(get('speechFeedback').hidden, true);
+  assert.equal(get('speakOnWord').disabled, true);
   state.bk = '第一章\n正文'; state.bkName = 'book.txt';
   state.wb = 'friend 朋友'; state.wbName = 'words.txt';
   state.chapterIndex = 1;
@@ -74,6 +82,8 @@ async function test() {
   assert.equal(records.sessions.get(firstId).chapter, 1);
   assert.equal(records.sessions.get(firstId).settings.speechEngine, 'online');
   assert.equal(records.sessions.get(firstId).settings.allowNetworkSpeech, true);
+  assert.equal(records.sessions.get(firstId).settings.readerSpeechEnabled, false);
+  assert.equal(records.sessions.get(firstId).settings.speakOnWord, true);
   await memory.changed('settings', { view: 'reader', offset: 12, y: 70 });
   assert.equal(records.sessions.get(firstId).anchor.offset, 12);
   assert.equal(records.books.size, 1);
@@ -84,6 +94,10 @@ async function test() {
   memory.restorePosition({ view: 'reader', offset: 20, y: 70 });
   assert.equal(memory.capture().offset, 20);
   memory.setNotebookOpen(false);
+  get('readerSpeechEnabled').checked = true;
+  get('readerSpeechEnabled').handlers.change();
+  assert.equal(get('speakOnWord').disabled, false);
+  assert.equal(get('speakOnWord').checked, true);
   state.bk = '另一份不同正文'; state.bkName = 'book.txt';
   await memory.changed('book');
   assert.equal(records.books.size, 2, 'same filename, different contents must remain separate');
@@ -95,6 +109,8 @@ async function test() {
   await memory.changed('all');
   assert.equal(get('savedBooks').value, firstId, 'autosave must not reset the manually chosen book');
   await get('openSavedBook').handlers.click();
+  assert.equal(get('readerSpeechEnabled').checked, false);
+  assert.equal(get('speakOnWord').disabled, true);
   assert.equal(state.bk, '第一章\n正文');
   assert.equal(state.chapterIndex, 1);
   assert.equal(state.wb, 'friend 朋友');

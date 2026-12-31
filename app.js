@@ -334,13 +334,14 @@ function generate() {
 }
 
 function renderSegments(res, mode, interactive = false) {
+  const showSpeech = interactive && $('readerSpeechEnabled').checked;
   let offset = 0;
   return res.out.map(seg => {
     const start = offset;
     offset += seg.t === 'txt' ? seg.s.length : seg.zh.length;
     const html = seg.t === 'txt' ? escapeHtml(seg.s) : renderRep(seg, mode);
     if (!interactive) return html;
-    const audio = seg.t === 'rep' ? `<button type="button" class="speak-btn" data-speak="${escapeHtml(seg.target ?? seg.en)}" aria-label="发音：${escapeHtml(seg.target ?? seg.en)}">发音</button>` : '';
+    const audio = showSpeech && seg.t === 'rep' ? `<button type="button" class="speak-btn" data-speak="${escapeHtml(seg.target ?? seg.en)}" aria-label="发音：${escapeHtml(seg.target ?? seg.en)}">发音</button>` : '';
     return `<span data-source-start="${start}" data-source-length="${offset - start}" data-source-text="${seg.t === 'txt'}">${html}${audio}</span>`;
   }).join('');
 }
@@ -450,7 +451,7 @@ function renderCleanReport(skipped, filtered, ambiguous) {
 });
 
 // Only replacement settings need a new transform; display settings re-render the current chapter.
-document.querySelectorAll('input[name="mode"], #notesMode, #strictMode, #minLen, #density, #fontSize').forEach((el) => {
+document.querySelectorAll('input[name="mode"], #notesMode, #strictMode, #minLen, #density, #fontSize, #readerSpeechEnabled').forEach((el) => {
   el.addEventListener('input', () => {
     const anchor = window.readerMemory?.capture();
     $('densityOut').textContent = $('density').value + '%';
@@ -670,12 +671,16 @@ $('exportHtmlBtn').addEventListener('click', async () => {
 
 // 点击单词切换注释显示（自测模式）
 $('page').addEventListener('click', (e) => {
+  const speechEnabled = $('readerSpeechEnabled').checked;
   const audio = e.target.closest('[data-speak]');
-  if (audio) { window.readerSpeech?.speak(audio.dataset.speak); return; }
+  if (audio) {
+    if (speechEnabled) window.readerSpeech?.speak(audio.dataset.speak);
+    return;
+  }
   const page = $('page');
   const w = e.target.closest('.w');
   if (w && page.classList.contains('notes-tap')) w.classList.toggle('revealed');
-  if (w && $('speakOnWord').checked) window.readerSpeech?.speak(w.dataset.term);
+  if (w && speechEnabled && $('speakOnWord').checked) window.readerSpeech?.speak(w.dataset.term);
   if (w) window.readerVocabulary?.open(w.dataset.term, w.dataset.meaning);
 });
 
