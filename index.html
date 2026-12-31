@@ -341,7 +341,9 @@
 
     <section class="card sans speech-controls">
       <h2>单词发音</h2>
-      <p class="hint">点击单词旁“发音”；点单词仍显示释义。鸿蒙等设备若系统发音无声，可开启英文联网发音。播放提示会在屏幕底部显示。</p>
+      <label class="checkline"><input type="checkbox" id="readerSpeechEnabled" checked>阅读时启用单词发音</label>
+      <p class="hint">关闭后，正文和释义弹窗会隐藏发音按钮。点词仍可查看释义和收藏，生词本仍可手动发音。</p>
+      <p class="hint">鸿蒙等设备若系统发音无声，可开启英文联网发音。播放提示会在屏幕底部显示。</p>
       <label for="speechEngine">发音方式</label>
       <select id="speechEngine"><option value="auto">自动选择</option><option value="device">设备语音</option><option value="online">英文联网发音（适用于鸿蒙）</option></select>
       <label class="checkline"><input type="checkbox" id="allowNetworkSpeech">允许英文联网发音：仅将点击的词条发送给有道，不发送书籍正文；需要联网，第三方服务可能不可用。</label>
@@ -428,8 +430,8 @@
 <script src="vocabulary.js?v=20261012-4"></script>
 <script src="storage.js?v=20261012-4"></script>
 <script src="speech.js?v=20261012-2"></script>
-<script src="app.js?v=20261012-4"></script>
-<script src="memory.js?v=20261012-4"></script>
-<script src="notebook.js?v=20261012-4"></script>
+<script src="app.js?v=20270101-1"></script>
+<script src="memory.js?v=20270101-1"></script>
+<script src="notebook.js?v=20270101-1"></script>
 </body>
 </html>

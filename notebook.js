@@ -64,6 +64,7 @@
       selected = normalizeVocabulary({ word, meaning: entry?.meaning || zh, pos: entry?.pos || '', lang: $('speechLang').value });
     } catch (error) { toast(`无法收藏：${error.message}`); return; }
     $('collectTerm').textContent = selected.word;
+    $('speakCollectTerm').hidden = !$('readerSpeechEnabled').checked;
     $('collectMeaning').textContent = selected.meaning;
     $('collectPos').innerHTML = posHtml(selected.pos);
     $('collectStatus').textContent = '正在检查收藏…';
@@ -98,6 +99,7 @@
   $('closeVocabularyDialog').addEventListener('click', () => { selectionVersion++; $('vocabularyDialog').close(); });
   $('vocabularyDialog').addEventListener('cancel', () => { selectionVersion++; });
   $('speakCollectTerm').addEventListener('click', () => {
+    if (!$('readerSpeechEnabled').checked) return;
     const record = selected;
     $('vocabularyDialog').close();
     if (record) speak(record);
